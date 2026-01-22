@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PH Alquileres</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar Elegante -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo"> 
+                <i class="fas fa-building"></i>
+                <h1>PH Alquileres</h1>
+            </div>
+            <p class="subtitle">Gestión de departamentos</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Vistas</div>
+                <ul class="nav-links">
+                    <li>
+                        <a class="nav-link active" id="viewListBtn" onclick="sistema.cambiarVista('list')">
+                            <i class="fas fa-list-check"></i>
+                            <span>Lista de Reservas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" id="viewCalendarBtn" onclick="sistema.cambiarVista('calendar')">
+                            <i class="far fa-calendar-alt"></i>
+                            <span>Calendario</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" id="viewGridBtn" onclick="sistema.cambiarVista('grid')">
+                            <i class="fas fa-th-large"></i>
+                            <span>Vista Rápida</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" id="viewHistoryBtn" onclick="sistema.cambiarVista('history')">
+                            <i class="fas fa-history"></i>
+                            <span>Historial</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Acciones</div>
+                <ul class="nav-links">
+                    <li>
+                        <a class="nav-link" onclick="sistema.mostrarModalReserva()">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Nueva Reserva</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" onclick="sistema.verDisponibilidad()">
+                            <i class="fas fa-search"></i>
+                            <span>Buscar Disponibilidad</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" onclick="sistema.exportarHistorial()">
+                            <i class="fas fa-download"></i>
+                            <span>Exportar Historial</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" onclick="sistema.mostrarChecklist()">
+                            <i class="fas fa-clipboard-check"></i>
+                            <span>Checklist</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Recordatorios</div>
+                <ul class="nav-links">
+                    
+                    <li>
+                        <a class="nav-link" onclick="sistema.mostrarReservasHoy()">
+                            <i class="fas fa-calendar-day"></i>
+                            <span>Reservas de Hoy</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" onclick="sistema.mostrarProximasLlegadas()">
+                            <i class="fas fa-calendar-plus"></i>
+                            <span>Próximas Llegadas</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info" id="authHeader" style="display: none;">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <span class="user-name" id="userName">Administrador</span>
+                    <span class="user-email" id="userEmail">admin@phalquileres.com</span>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Overlay para móvil -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="sistema.cerrarSidebarMobile()"></div>
+
+    <!-- Contenido Principal -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="sistema.toggleSidebarMobile()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2 id="pageTitle">PH Alquileres</h2>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" id="nuevaReservaBtn">
+                    <i class="fas fa-plus"></i> <span class="btn-text">Nueva Reserva</span>
+                </button>
+               
+            </div>
+        </header>
+
+        <!-- Contenedor de Contenido -->
+        <div class="content-container">
+            <!-- Stats Cards -->
+            <div class="stats-container">
+                <div class="stat-card" onclick="sistema.mostrarReservasHoy()" style="cursor: pointer;">
+                    <div class="stat-icon" style="background: #e3f2fd;">
+                        <i class="fas fa-calendar-check" style="color: #2196f3;"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="reservasHoy">0</h3>
+                        <p>Reservas hoy</p>
+                    </div>
+                </div>
+                <div class="stat-card" onclick="sistema.mostrarOcupacionActual()" style="cursor: pointer;">
+                    <div class="stat-icon" style="background: #f3e5f5;">
+                        <i class="fas fa-home" style="color: #9c27b0;"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="deptosOcupados">0</h3>
+                        <p>Deptos ocupados</p>
+                    </div>
+                </div>
+                <div class="stat-card" onclick="sistema.mostrarClientesMes()" style="cursor: pointer;">
+                    <div class="stat-icon" style="background: #e8f5e9;">
+                        <i class="fas fa-users" style="color: #4caf50;"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="clientesMes">0</h3>
+                        <p>Clientes este mes</p>
+                    </div>
+                </div>
+                <div class="stat-card" onclick="sistema.mostrarProximasLlegadas()" style="cursor: pointer;">
+                    <div class="stat-icon" style="background: #fff3e0;">
+                        <i class="fas fa-calendar-day" style="color: #ff9800;"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="proximasLlegadas">0</h3>
+                        <p>Próximas llegadas</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista de Lista (Predeterminada) -->
+            <div class="view-container active" id="listView">
+                <div class="view-header">
+                    <h2><i class="fas fa-list-check"></i> Próximas Reservas</h2>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="buscarCliente" placeholder="Buscar por nombre, DNI o teléfono...">
+                    </div>
+                </div>
+                <div class="reservas-list" id="listaReservas">
+                    <!-- Lista se genera dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Vista de Calendario Móvil -->
+            <div class="view-container" id="calendarView">
+                <div class="view-header">
+                    <h2><i class="far fa-calendar-alt"></i> Calendario de Ocupación</h2>
+                </div>
+                
+                <!-- Buscador Rápido de Disponibilidad -->
+                <div class="disponibilidad-rapida">
+                    <div class="disponibilidad-header">
+                        <h3><i class="fas fa-search"></i> Buscar Disponibilidad Rápida</h3>
+                        <div class="disponibilidad-fechas">
+                            <div>
+                                <label>Desde</label>
+                                <input type="date" id="fechaDesdeBusqueda" class="disponibilidad-input">
+                            </div>
+                            <div style="text-align: center; color: #1565c0; font-weight: 500; font-size: 12px;">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                            <div>
+                                <label>Hasta</label>
+                                <input type="date" id="fechaHastaBusqueda" class="disponibilidad-input">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-top: 12px;">
+                            <button class="btn btn-primary" id="btnBuscarDisponibilidad">
+                                <i class="fas fa-search"></i> Buscar Disponibilidad
+                            </button>
+                            <button class="btn btn-secondary" id="btnLimpiarBusqueda">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Resultados de la búsqueda -->
+                    <div class="resultados-disponibilidad" id="resultadosDisponibilidad" style="display: none;">
+                        <!-- Resultados se cargan aquí -->
+                    </div>
+                </div>
+                
+                <!-- Nuevos controles de mes -->
+                <div class="month-controls">
+                    <div class="month-nav">
+                        <button id="prevMonth" class="month-nav-btn" title="Mes anterior">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                    </div>
+                    <h3 id="mesActual">Enero 2024</h3>
+                    <div class="month-nav">
+                        <button id="nextMonth" class="month-nav-btn" title="Mes siguiente">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Selector de Departamento para Calendario -->
+                <div class="depto-selector">
+                    <div class="depto-filter" id="deptoFilters">
+                        <!-- Filtros se generan dinámicamente -->
+                    </div>
+                </div>
+                
+                <!-- Calendario Móvil Optimizado -->
+                <div class="mobile-calendar">
+                    <div class="week-header" id="weekHeader">
+                        <!-- Encabezado de días de la semana -->
+                    </div>
+                    <div class="month-grid" id="monthGrid">
+                        <!-- Calendario móvil se genera dinámicamente -->
+                    </div>
+                </div>
+                
+                <!-- Leyenda -->
+                <div class="propiedades-leyenda">
+                    <div class="leyenda-items" id="leyendaPropiedades">
+                        <!-- Leyenda se genera dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista de Cuadrícula (Overview) -->
+            <div class="view-container" id="gridView">
+                <div class="view-header">
+                    <h2><i class="fas fa-th-large"></i> Vista Rápida por Departamento</h2>
+                </div>
+                
+                <div class="grid-container" id="deptosGrid">
+                    <!-- Cuadrícula se genera dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Historial de Reservas -->
+            <div class="view-container" id="historyView">
+                <div class="view-header">
+                    <h2><i class="fas fa-history"></i> Historial de Reservas</h2>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="buscarHistorial" placeholder="Buscar en historial...">
+                    </div>
+                </div>
+                
+                <!-- Filtros de Historial -->
+                <div class="historial-filtros">
+                    <div class="historial-filtro-group">
+                        <label for="filtroDeptoHistorial"><i class="fas fa-building"></i> Departamento</label>
+                        <select id="filtroDeptoHistorial" class="historial-select">
+                            <option value="0">Todos los departamentos</option>
+                        </select>
+                    </div>
+                    
+                    <div class="historial-filtro-group">
+                        <label for="filtroMesHistorial"><i class="fas fa-calendar"></i> Mes</label>
+                        <select id="filtroMesHistorial" class="historial-select">
+                            <option value="0">Todos los meses</option>
+                            <option value="1">Enero</option>
+                            <option value="2">Febrero</option>
+                            <option value="3">Marzo</option>
+                            <option value="4">Abril</option>
+                            <option value="5">Mayo</option>
+                            <option value="6">Junio</option>
+                            <option value="7">Julio</option>
+                            <option value="8">Agosto</option>
+                            <option value="9">Septiembre</option>
+                            <option value="10">Octubre</option>
+                            <option value="11">Noviembre</option>
+                            <option value="12">Diciembre</option>
+                        </select>
+                    </div>
+                    
+                    <div class="historial-filtro-group">
+                        <label for="filtroAnoHistorial"><i class="fas fa-calendar-alt"></i> Año</label>
+                        <select id="filtroAnoHistorial" class="historial-select">
+                            <option value="0">Todos los años</option>
+                        </select>
+                    </div>
+                    
+                    <div class="historial-filtro-group">
+                        <label for="filtroEstadoHistorial"><i class="fas fa-check-circle"></i> Estado</label>
+                        <select id="filtroEstadoHistorial" class="historial-select">
+                            <option value="todas">Todas las reservas</option>
+                            <option value="completadas">Completadas</option>
+                            <option value="canceladas">Canceladas</option>
+                            <option value="activas">Activas</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Estadísticas del Historial -->
+                <div class="historial-stats" id="historialStats">
+                    <!-- Estadísticas se generan dinámicamente -->
+                </div>
+                
+                <!-- Lista de Historial -->
+                <div class="historial-list" id="listaHistorial">
+                    <!-- Historial se genera dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para nueva reserva -->
+    <div class="modal" id="modalReserva">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-calendar-plus"></i> Nueva Reserva</h2>
+                <button class="btn-close" id="cerrarModal">&times;</button>
+            </div>
+            
+            <form id="formReserva" onsubmit="sistema.guardarReserva(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="selectDepto"><i class="fas fa-building"></i> Departamento</label>
+                        <select id="selectDepto" required>
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fechaEntrada"><i class="fas fa-sign-in-alt"></i> Check-in</label>
+                        <input type="date" id="fechaEntrada" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fechaSalida"><i class="fas fa-sign-out-alt"></i> Check-out</label>
+                        <input type="date" id="fechaSalida" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="precioNoche"><i class="fas fa-tag"></i> Valor por Noche ($)</label>
+                        <input type="number" id="precioNoche" placeholder="Ej: 15000" min="0" step="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="precioTotalCalculado"><i class="fas fa-money-bill-wave"></i> Total a Cobrar</label>
+                        <input type="text" id="precioTotalCalculado" placeholder="$ 0,00" readonly style="background-color: #f0f0f0; font-weight: bold; color: #2e7d32;">
+                    </div>
+                    <!-- Campos de hora agregados -->
+                    <div class="form-group">
+                        <label for="horaEntrada"><i class="fas fa-clock"></i> Hora Check-in</label>
+                        <select id="horaEntrada" required>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="13:00">01:00 PM</option>
+                            <option value="14:00" selected>02:00 PM</option>
+                            <option value="15:00">03:00 PM</option>
+                            <option value="16:00">04:00 PM</option>
+                            <option value="17:00">05:00 PM</option>
+                            <option value="18:00">06:00 PM</option>
+                            <option value="19:00">07:00 PM</option>
+                            <option value="20:00">08:00 PM</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="horaSalida"><i class="fas fa-clock"></i> Hora Check-out</label>
+                        <select id="horaSalida" required>
+                            <option value="08:00">08:00 AM</option>
+                            <option value="09:00">09:00 AM</option>
+                            <option value="10:00" selected>10:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                        </select>
+                    </div>
+                    
+                    <!-- NUEVO CAMPO: Cantidad de Personas -->
+                    <div class="form-group">
+                        <label for="cantidadPersonas"><i class="fas fa-users"></i> Cantidad de Personas</label>
+                        <select id="cantidadPersonas" required>
+                            <option value="1">1 persona</option>
+                            <option value="2" selected>2 personas</option>
+                            <option value="3">3 personas</option>
+                            <option value="4">4 personas</option>
+                            <option value="5">5 personas</option>
+                            <option value="6">6 personas</option>
+                            <option value="7">7 personas</option>
+                            <option value="8">8 personas</option>
+                            <option value="9">9 personas</option>
+                            <option value="10">10 personas</option>
+                            <option value="11">11+ personas</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="nombreCliente"><i class="fas fa-user"></i> Nombre Completo</label>
+                        <input type="text" id="nombreCliente" placeholder="Ej: Juan Pérez" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dniCliente"><i class="fas fa-id-card"></i> DNI</label>
+                        <input type="text" id="dniCliente" placeholder="12345678" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="telefonoCliente"><i class="fas fa-phone"></i> Teléfono</label>
+                        <input type="tel" id="telefonoCliente" placeholder="+54 9 11 1234-5678" required>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="emailCliente"><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" id="emailCliente" placeholder="ejemplo@email.com">
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="notasReserva"><i class="fas fa-sticky-note"></i> Notas</label>
+                        <textarea id="notasReserva" rows="2" placeholder="Observaciones..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelarReserva">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para detalles de día -->
+    <div class="modal" id="modalDia">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalDiaTitulo"></h2>
+                <button class="btn-close" onclick="sistema.cerrarModalDia()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalDiaContenido">
+                <!-- Contenido dinámico -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal rápido para disponibilidad -->
+    <div class="modal" id="modalDisponibilidad">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-search"></i> Ver Disponibilidad</h2>
+                <button class="btn-close" onclick="sistema.cerrarModalDisponibilidad()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: grid; gap: 20px;">
+                    <div class="form-group">
+                        <label for="dispoDepto"><i class="fas fa-building"></i> Departamento</label>
+                        <select id="dispoDepto" style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--gray-light);">
+                            <option value="0">Todos los departamentos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dispoMes"><i class="fas fa-calendar"></i> Mes</label>
+                        <select id="dispoMes" style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--gray-light);">
+                            <option value="0">Mes actual</option>
+                            <option value="1">Próximo mes</option>
+                            <option value="2">En 2 meses</option>
+                            <option value="3">En 3 meses</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                        <button class="btn btn-secondary" onclick="sistema.cerrarModalDisponibilidad()" style="padding: 12px 24px;">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                        <button class="btn btn-primary" onclick="sistema.mostrarDisponibilidad()" style="padding: 12px 24px;">
+                            <i class="fas fa-calendar-check"></i> Ver Disponibilidad
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificaciones -->
+    <div class="notification" id="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <!-- Panel de Recordatorios Flotante -->
+    <div class="recordatorios-panel" id="recordatoriosPanel">
+        <div class="recordatorios-header">
+            <h3><i class="fas fa-bell"></i> Recordatorios</h3>
+            <button class="btn-icon" id="cerrarRecordatorios">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="recordatorios-list" id="recordatoriosList">
+            <!-- Recordatorios se generan dinámicamente -->
+        </div>
+        <div class="recordatorios-footer">
+            <small><i class="fas fa-info-circle"></i> Recordatorios automáticos de limpieza y preparación</small>
+        </div>
+    </div>
+
+    <!-- Badge para recordatorios no leídos -->
+    <div class="badge-recordatorios" id="badgeRecordatorios">
+        <i class="fas fa-bell"></i>
+        <span id="contadorRecordatorios">0</span>
+    </div>
+
+    <!-- Acciones Rápidas Flotantes (Móvil) -->
+    <div class="floating-actions">
+        <button class="fab fab-primary" id="fabNuevaReserva">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="fab-menu" id="fabMenu">
+      
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+   
+</body>
+</html>
